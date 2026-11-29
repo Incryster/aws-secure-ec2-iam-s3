@@ -39,11 +39,7 @@ Configured an Amazon EC2 Linux instance to access a private Amazon S3 bucket sec
 <details>
 <summary><strong>4. Access Testing</strong></summary>
 
-![EC2 SSH Connected](screenshots/04-access-testing/08-ec2-ssh-connected.png)
 
-![IAM Role Identity](screenshots/04-access-testing/09-iam-role-identity.png)
-
-![S3 List Success](screenshots/04-access-testing/10-s3-list-success.png)
 
 ![S3 Download Success](screenshots/04-access-testing/11-s3-download-success.png)
 
