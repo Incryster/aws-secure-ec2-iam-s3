@@ -1,51 +1,38 @@
 
-# Secure EC2 Instance with IAM Roles
+## Project Screenshots
 
-**AWS Cloud Security Project | EC2 · IAM · S3 · Linux**
+<details>
+<summary><b>IAM Role Configuration</b></summary>
 
-Implemented secure access from an Amazon EC2 instance to a private S3 bucket using IAM Role-based authentication, without storing permanent AWS credentials.
+![IAM Role Created](screenshots/01-iam-role/01-iam-role-created.png)
+![IAM Trust Relationship](screenshots/01-iam-role/02-iam-trust-relationship.png)
+![IAM S3 Read-only Policy](screenshots/01-iam-role/03-iam-s3-readonly-policy.png)
 
-## Architecture
+</details>
 
-![AWS Architecture](architecture/architecture-diagram.png)
+<details>
+<summary><b>EC2 Instance Deployment</b></summary>
 
-## What I Built
+![EC2 Instance Running](screenshots/02-ec2-instance/04-ec2-instance-running.png)
+![IAM Role Attached](screenshots/02-ec2-instance/05-ec2-iam-role-attached.png)
 
-- Created an IAM Role with S3 read-only permissions.
-- Launched an Amazon Linux EC2 instance and attached the role.
-- Configured a private S3 bucket with Block Public Access enabled.
-- Connected EC2 to S3 using AWS CLI and temporary IAM credentials.
-- Verified successful read operations and denied write access.
+</details>
 
-## Security Validation
+<details>
+<summary><b>Amazon S3 Configuration</b></summary>
 
-| Operation | Result |
-|---|---|
-| IAM authentication | ✅ Success |
-| List S3 objects | ✅ Success |
-| Download S3 object | ✅ Success |
-| Upload S3 object | ❌ Access Denied (Expected) |
+![S3 Bucket Created](screenshots/03-s3-bucket/06-s3-bucket-created.png)
+![Test File Uploaded](screenshots/03-s3-bucket/07-s3-test-file-uploaded.png)
 
-## Tech Stack
+</details>
 
-`AWS EC2` `AWS IAM` `Amazon S3` `AWS STS` `AWS CLI` `Amazon Linux` `SSH` `Git`
+<details>
+<summary><b>EC2 to S3 Access Testing</b></summary>
 
-## Screenshots
+![SSH Connected](screenshots/04-access-testing/08-ec2-ssh-connected.png)
+![IAM Role Identity](screenshots/04-access-testing/09-iam-role-identity.png)
+![S3 List Success](screenshots/04-access-testing/10-s3-list-success.png)
+![S3 Download Success](screenshots/04-access-testing/11-s3-download-success.png)
+![S3 Write Access Denied](screenshots/04-access-testing/12-s3-write-access-denied.png)
 
-| IAM Role | EC2 Instance |
-|---|---|
-| ![IAM Role](screenshots/01-iam-role/01-iam-role-created.png) | ![EC2](screenshots/02-ec2-instance/04-ec2-instance-running.png) |
-
-| S3 Bucket | Access Denied |
-|---|---|
-| ![S3](screenshots/03-s3-bucket/06-s3-bucket-created.png) | ![Access Denied](screenshots/04-access-testing/12-s3-write-access-denied.png) |
-
-## Key Takeaway
-
-Hands-on experience with AWS IAM roles, EC2-to-S3 integration, temporary credentials, and permission-based security validation.
-
----
-
-**Author:** [Incryster](https://github.com/Incryster)
-
-**Project Repository:** [aws-secure-ec2-iam-s3](https://github.com/Incryster/aws-secure-ec2-iam-s3)
+</details>
