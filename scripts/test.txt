@@ -1,0 +1,10 @@
+AWS EC2 IAM Role Project
+
+This file is stored in Amazon S3.
+
+Purpose:
+To verify secure S3 access from an EC2 Linux instance
+using an IAM role.
+
+Expected permission:
+Read-only access.

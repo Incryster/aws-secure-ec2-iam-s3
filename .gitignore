@@ -1,0 +1,15 @@
+# AWS credentials and secrets
+.aws/
+credentials
+config
+.env
+.env.*
+
+# SSH private keys
+*.pem
+*.ppk
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
