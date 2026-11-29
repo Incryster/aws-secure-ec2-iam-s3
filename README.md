@@ -3,58 +3,108 @@
 
 **AWS Cloud Security Project | EC2 · IAM · S3 · STS · Linux**
 
-Implemented secure access from an Amazon EC2 Linux instance to a private Amazon S3 bucket using IAM Role-based authentication, without storing permanent AWS access keys on the instance.
+Configured an Amazon EC2 Linux instance to access a private Amazon S3 bucket securely using an IAM role and temporary credentials — without storing AWS access keys on the instance.
 
-## 🏗️ Architecture
+## Architecture
 
-<p align="center">
-  <img src="architecture/architecture-diagram.png" alt="AWS EC2 to S3 Architecture" width="85%" />
-</p>
+![AWS EC2 IAM S3 Architecture](architecture/architecture-diagram.png)
 
-**Workflow:** EC2 → IAM Instance Profile → Temporary Credentials → Amazon S3
+**Flow:** EC2 Instance → IAM Role → Temporary credentials through STS → Private S3 Bucket
 
-## ⚙️ Implementation
+- Read access: Allowed
+- Write access: Denied
 
-- Created an IAM Role trusted by the EC2 service.
-- Attached the AWS-managed `AmazonS3ReadOnlyAccess` policy.
-- Launched an Amazon Linux EC2 instance and attached the role.
-- Configured a private S3 bucket with Block Public Access enabled.
-- Used AWS CLI to access S3 without hardcoded credentials.
-- Tested read and write permissions from EC2.
+## What I Built
 
-## 🧪 Testing Results
+- Created an IAM role with EC2 as its trusted service.
+- Attached `AmazonS3ReadOnlyAccess` to the role.
+- Launched an Amazon Linux EC2 instance and attached the IAM role.
+- Created a private S3 bucket with Block Public Access enabled.
+- Uploaded a test file and accessed it from EC2 using AWS CLI.
+
+## IAM Permissions
+
+The project uses the AWS-managed policy `AmazonS3ReadOnlyAccess`.
+
+It allows read operations on S3 resources and does not grant write operations such as `s3:PutObject`.
+
+**Example of a tighter bucket-specific policy (recommended improvement):**
+
+The following is an alternative policy for restricting access to this project's bucket. It is not the AWS-managed policy currently attached to the role.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::aws-project1-youruniqueid"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::aws-project1-youruniqueid/*"
+    }
+  ]
+}
+```
+
+This alternative grants listing and downloading only for the specified bucket.
+
+## Testing Results
 
 | Test | Result |
 |---|---|
-| IAM identity verification | ✅ Success |
-| S3 object listing | ✅ Success |
-| S3 object download | ✅ Success |
-| S3 object upload | ❌ Access Denied (Expected) |
+| `aws sts get-caller-identity` | Successful |
+| `aws s3 ls` | Successful |
+| Download S3 object | Successful |
+| Upload object to S3 | Access Denied (expected) |
 
-## 📸 Project Screenshots
+## Implementation Commands
+
+```bash
+# Verify the IAM role identity
+aws sts get-caller-identity
+
+# List objects in the bucket
+aws s3 ls s3://aws-project1-youruniqueid/
+
+# Download an object
+aws s3 cp s3://aws-project1-youruniqueid/test.txt /tmp/test.txt
+
+# Test write access (expected to fail)
+aws s3 cp /tmp/test.txt s3://aws-project1-youruniqueid/
+```
+
+## Project Screenshots
 
 <details>
-<summary><b>IAM Role Configuration (3 screenshots)</b></summary>
+<summary><strong>1. IAM Role Configuration</strong></summary>
 
 ![IAM Role Created](screenshots/01-iam-role/01-iam-role-created.png)
 
-![IAM Trust Relationship](screenshots/01-iam-role/02-iam-trust-relationship.png)
+![Trust Relationship](screenshots/01-iam-role/02-iam-trust-relationship.png)
 
-![IAM S3 Read-only Policy](screenshots/01-iam-role/03-iam-s3-readonly-policy.png)
+![S3 Read Only Policy](screenshots/01-iam-role/03-iam-s3-readonly-policy.png)
 
 </details>
 
 <details>
-<summary><b>EC2 Instance Deployment (2 screenshots)</b></summary>
+<summary><strong>2. EC2 Instance Configuration</strong></summary>
 
-![EC2 Instance Running](screenshots/02-ec2-instance/04-ec2-instance-running.png)
+![EC2 Running](screenshots/02-ec2-instance/04-ec2-instance-running.png)
 
 ![IAM Role Attached](screenshots/02-ec2-instance/05-ec2-iam-role-attached.png)
 
 </details>
 
 <details>
-<summary><b>Amazon S3 Configuration (2 screenshots)</b></summary>
+<summary><strong>3. S3 Bucket Configuration</strong></summary>
 
 ![S3 Bucket Created](screenshots/03-s3-bucket/06-s3-bucket-created.png)
 
@@ -63,9 +113,9 @@ Implemented secure access from an Amazon EC2 Linux instance to a private Amazon 
 </details>
 
 <details>
-<summary><b>EC2-to-S3 Access Testing (5 screenshots)</b></summary>
+<summary><strong>4. Access Testing</strong></summary>
 
-![SSH Connected](screenshots/04-access-testing/08-ec2-ssh-connected.png)
+![EC2 SSH Connected](screenshots/04-access-testing/08-ec2-ssh-connected.png)
 
 ![IAM Role Identity](screenshots/04-access-testing/09-iam-role-identity.png)
 
@@ -77,20 +127,31 @@ Implemented secure access from an Amazon EC2 Linux instance to a private Amazon 
 
 </details>
 
-## 🛠️ Technologies
+## Troubleshooting
 
-`Amazon EC2` `AWS IAM` `Amazon S3` `AWS STS` `AWS CLI` `Amazon Linux` `SSH` `Git` `GitHub`
+During setup, SSH access initially failed because the EC2 security group did not have an inbound SSH rule configured for my IP address. I resolved this by allowing TCP port 22 from my IP.
 
-## 🔒 Security Note
+## Technologies
 
-This project uses the AWS-managed `AmazonS3ReadOnlyAccess` policy. For production, a custom policy restricted to the required S3 bucket would provide tighter permissions.
+`AWS EC2` `AWS IAM` `Amazon S3` `AWS STS` `AWS CLI` `Linux` `SSH`
 
-## 🎯 Key Learning
+## Repository Structure
 
-Hands-on experience with IAM roles, EC2 instance profiles, temporary credentials, S3 access management, Linux and AWS CLI security testing.
+```text
+aws-secure-ec2-iam-s3/
+├── architecture/
+│   └── architecture-diagram.png
+├── documentation/
+│   ├── implementation-steps.md
+│   └── testing-results.md
+├── screenshots/
+│   ├── 01-iam-role/
+│   ├── 02-ec2-instance/
+│   ├── 03-s3-bucket/
+│   └── 04-access-testing/
+├── scripts/
+│   └── test.txt
+└── README.md
+```
 
----
-
-**Author:** [Incryster](https://github.com/Incryster)
-
-**Repository:** [aws-secure-ec2-iam-s3](https://github.com/Incryster/aws-secure-ec2-iam-s3)
+**GitHub:** https://github.com/Incryster/aws-secure-ec2-iam-s3
