@@ -42,7 +42,11 @@ Configured an Amazon EC2 Linux instance to access a private Amazon S3 bucket sec
 
 
 ![S3 Download Success](screenshots/04-access-testing/11-s3-download-success.png)
+**S3 Write Access Denied (Expected Result)**
 
+The EC2 instance successfully downloaded the S3 object using its IAM role. When I attempted to upload an object, AWS returned an `AccessDenied` error because the attached `AmazonS3ReadOnlyAccess` policy does not allow write operations such as `s3:PutObject`.
+
+This confirms that the IAM role follows read-only access permissions and prevents unauthorized uploads.
 ![S3 Write Access Denied](screenshots/04-access-testing/12-s3-write-access-denied.png)
 
 </details>
