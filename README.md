@@ -5,82 +5,6 @@
 
 Configured an Amazon EC2 Linux instance to access a private Amazon S3 bucket securely using an IAM role and temporary credentials — without storing AWS access keys on the instance.
 
-## Architecture
-
-![AWS EC2 IAM S3 Architecture](architecture/architecture-diagram.png)
-
-**Flow:** EC2 Instance → IAM Role → Temporary credentials through STS → Private S3 Bucket
-
-- Read access: Allowed
-- Write access: Denied
-
-## What I Built
-
-- Created an IAM role with EC2 as its trusted service.
-- Attached `AmazonS3ReadOnlyAccess` to the role.
-- Launched an Amazon Linux EC2 instance and attached the IAM role.
-- Created a private S3 bucket with Block Public Access enabled.
-- Uploaded a test file and accessed it from EC2 using AWS CLI.
-
-## IAM Permissions
-
-The project uses the AWS-managed policy `AmazonS3ReadOnlyAccess`.
-
-It allows read operations on S3 resources and does not grant write operations such as `s3:PutObject`.
-
-**Example of a tighter bucket-specific policy (recommended improvement):**
-
-The following is an alternative policy for restricting access to this project's bucket. It is not the AWS-managed policy currently attached to the role.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        "s3:ListBucket"
-      ],
-      "Resource": "arn:aws:s3:::aws-project1-youruniqueid"
-    },
-    {
-      "Effect": "Allow",
-      "Action": [
-        "s3:GetObject"
-      ],
-      "Resource": "arn:aws:s3:::aws-project1-youruniqueid/*"
-    }
-  ]
-}
-```
-
-This alternative grants listing and downloading only for the specified bucket.
-
-## Testing Results
-
-| Test | Result |
-|---|---|
-| `aws sts get-caller-identity` | Successful |
-| `aws s3 ls` | Successful |
-| Download S3 object | Successful |
-| Upload object to S3 | Access Denied (expected) |
-
-## Implementation Commands
-
-```bash
-# Verify the IAM role identity
-aws sts get-caller-identity
-
-# List objects in the bucket
-aws s3 ls s3://aws-project1-youruniqueid/
-
-# Download an object
-aws s3 cp s3://aws-project1-youruniqueid/test.txt /tmp/test.txt
-
-# Test write access (expected to fail)
-aws s3 cp /tmp/test.txt s3://aws-project1-youruniqueid/
-```
-
 ## Project Screenshots
 
 <details>
@@ -126,6 +50,76 @@ aws s3 cp /tmp/test.txt s3://aws-project1-youruniqueid/
 ![S3 Write Access Denied](screenshots/04-access-testing/12-s3-write-access-denied.png)
 
 </details>
+
+## Architecture
+
+![AWS EC2 IAM S3 Architecture](architecture/architecture-diagram.png)
+
+**Flow:** EC2 Instance → IAM Role → Temporary credentials through STS → Private S3 Bucket
+
+- Read access: Allowed
+- Write access: Denied
+
+## What I Built
+
+- Created an IAM role with EC2 as its trusted service.
+- Attached `AmazonS3ReadOnlyAccess` to the role.
+- Launched an Amazon Linux EC2 instance and attached the IAM role.
+- Created a private S3 bucket with Block Public Access enabled.
+- Uploaded a test file and accessed it from EC2 using AWS CLI.
+
+## IAM Permissions
+
+The project uses the AWS-managed policy `AmazonS3ReadOnlyAccess`.
+
+It allows read operations on S3 resources and does not grant write operations such as `s3:PutObject`.
+
+**Example of a tighter bucket-specific policy (recommended improvement):**
+
+This is an alternative policy, not the AWS-managed policy currently attached to the role.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::aws-project1-youruniqueid"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::aws-project1-youruniqueid/*"
+    }
+  ]
+}
+```
+
+## Testing Results
+
+| Test | Result |
+|---|---|
+| `aws sts get-caller-identity` | Successful |
+| `aws s3 ls` | Successful |
+| Download S3 object | Successful |
+| Upload object to S3 | Access Denied (expected) |
+
+## Implementation Commands
+
+```bash
+# Verify IAM role identity
+aws sts get-caller-identity
+
+# List S3 objects
+aws s3 ls s3://aws-project1-youruniqueid/
+
+# Download an object
+aws s3 cp s3://aws-project1-youruniqueid/test.txt /tmp/test.txt
+
+# Test write access (expected to fail)
+aws s3 cp /tmp/test.txt s3://aws-project1-youruniqueid/
+```
 
 ## Troubleshooting
 
