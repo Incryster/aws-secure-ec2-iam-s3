@@ -144,3 +144,91 @@ cat /tmp/test.txt
 - 09-iam-role-identity.png
 - 10-s3-list-success.png
 - 11-s3-download-success.png
+
+## Step 5: CloudTrail Logging & Monitoring
+
+### Objective
+
+Implement AWS CloudTrail to monitor object-level activity in the project's private S3 bucket and store CloudTrail logs in a separate S3 bucket.
+
+### Configuration
+
+- Trail Name: cloudtrail-logs-youruniqueid
+- Region: Asia Pacific (Mumbai)
+- Multi-Region Trail: Enabled
+- Log Storage Bucket: cloudtrail-logs-youruniqueid
+- Log File Validation: Enabled
+- Log File SSE-KMS Encryption: Disabled
+- S3 Data Events: Enabled
+- Monitored Bucket: aws-project1-youruniqueid
+- Read Events: Enabled
+- Write Events: Enabled
+- Event Aggregation: Not Configured
+
+### Security Configuration
+
+- S3 data event monitoring is restricted to the project bucket.
+- Both Read and Write event selection are enabled.
+- CloudTrail logs are stored in a separate S3 bucket.
+- Log file validation is enabled.
+- The EC2 instance continues to use its read-only IAM role.
+
+### Implementation
+
+1. Opened AWS CloudTrail in the Mumbai region.
+2. Created a multi-region CloudTrail trail.
+3. Configured a separate S3 bucket for CloudTrail log storage.
+4. Enabled S3 data event logging.
+5. Selected the project S3 bucket for monitoring.
+6. Enabled Read and Write event selection.
+7. Created the CloudTrail trail.
+8. Verified that trail logging was enabled.
+9. Generated S3 read and write activity from the EC2 instance.
+10. Verified successful CloudTrail log delivery to the S3 log storage bucket.
+
+### Testing Commands
+
+**Verify EC2 IAM Identity**
+
+```bash
+aws sts get-caller-identity
+```
+
+**Test S3 Object Download**
+
+```bash
+aws s3 cp s3://aws-project1-youruniqueid/test.txt /tmp/test.txt
+```
+
+Expected Result: S3 object download successful.
+
+**Test S3 Object Upload**
+
+```bash
+aws s3 cp /tmp/test.txt s3://aws-project1-youruniqueid/
+```
+
+Expected Result: AccessDenied because the EC2 IAM role has read-only permissions.
+
+### Verification Results
+
+- CloudTrail trail created successfully.
+- Trail logging enabled.
+- S3 Read and Write data events configured for the project bucket.
+- EC2 successfully downloaded the S3 object.
+- EC2 upload attempt was denied with AccessDenied.
+- CloudTrail JSON log file successfully delivered to the separate S3 log bucket.
+
+### CloudTrail Log File
+
+The downloaded CloudTrail JSON log is stored in:
+
+```text
+cloudtrail-logs/
+└── 191433824761_CloudTrail_ap-south-1_20261130T1625Z_AnQb7SA1Rlt1BfNY.json
+```
+
+### Screenshots
+
+- `screenshots/05-cloudtrail-monitoring/15-cloudtrail-log-files-delivered.png`
+- `screenshots/05-cloudtrail-monitoring/17-ec2-s3-write-denied.png`
